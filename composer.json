@@ -1,0 +1,37 @@
+{
+    "name": "hostflow/hostflow",
+    "description": "HostFlow - CyberPanel hosting billing & automation platform",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "ext-pdo": "*",
+        "ext-json": "*",
+        "ext-curl": "*",
+        "ext-openssl": "*",
+        "ext-mbstring": "*",
+        "phpmailer/phpmailer": "^6.9",
+        "setasign/fpdf": "^1.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Modules\\CyberPanel\\": "modules/cyberpanel/",
+            "Modules\\Payments\\": "modules/payments/",
+            "Modules\\Payments\\PayU\\": "modules/payments/payu/",
+            "Modules\\Payments\\Razorpay\\": "modules/payments/razorpay/",
+            "Modules\\Payments\\Cashfree\\": "modules/payments/cashfree/",
+            "Modules\\Payments\\Manual\\": "modules/payments/manual/",
+            "Modules\\Domain\\": "modules/domain/"
+        },
+        "files": [
+            "app/Helpers/functions.php"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.2.0"
+        }
+    }
+}
