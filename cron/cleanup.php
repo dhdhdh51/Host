@@ -20,7 +20,7 @@ use App\Services\BackupService;
 use App\Services\CronRunner;
 use App\Services\SettingService;
 
-exit(CronRunner::run('cleanup', static function (CronRunner $run): void {
+$exitCode = CronRunner::run('cleanup', static function (CronRunner $run): void {
     $retention = max(7, (int) SettingService::get('automation.log_retention_days', 120));
 
     // Audit logs are kept roughly three times longer than API chatter.
@@ -49,4 +49,12 @@ exit(CronRunner::run('cleanup', static function (CronRunner $run): void {
 
     // Clear expired provisioning locks left by a killed worker.
     App\Core\Database::instance()->query('DELETE FROM cron_locks WHERE expires_at < UTC_TIMESTAMP()');
-}, 30, $triggeredBy));
+}, 30, $triggeredBy);
+
+// Exit only on the command line: the HTTP cron trigger includes this file and
+// needs control back to render its JSON response.
+if (PHP_SAPI === 'cli') {
+    exit($exitCode);
+}
+
+return $exitCode;

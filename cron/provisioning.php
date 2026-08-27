@@ -19,7 +19,7 @@ use App\Services\CronRunner;
 use App\Services\ProvisioningService;
 use App\Services\SettingService;
 
-exit(CronRunner::run('provisioning', static function (CronRunner $run): void {
+$exitCode = CronRunner::run('provisioning', static function (CronRunner $run): void {
     if (!(bool) SettingService::get('provisioning.enabled', true)) {
         $run->note('Automatic provisioning is disabled in settings; nothing was processed.');
 
@@ -34,4 +34,12 @@ exit(CronRunner::run('provisioning', static function (CronRunner $run): void {
     if ($stats['processed'] === 0) {
         $run->note('No jobs were ready to run.');
     }
-}, 30, $triggeredBy));
+}, 30, $triggeredBy);
+
+// Exit only on the command line: the HTTP cron trigger includes this file and
+// needs control back to render its JSON response.
+if (PHP_SAPI === 'cli') {
+    exit($exitCode);
+}
+
+return $exitCode;

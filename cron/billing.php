@@ -16,7 +16,7 @@ $triggeredBy = require __DIR__ . '/_bootstrap.php';
 use App\Services\BillingService;
 use App\Services\CronRunner;
 
-exit(CronRunner::run('billing', static function (CronRunner $run): void {
+$exitCode = CronRunner::run('billing', static function (CronRunner $run): void {
     $billing = new BillingService();
 
     $run->absorb($billing->generateRenewalInvoices(), 'Renewals');
@@ -27,4 +27,12 @@ exit(CronRunner::run('billing', static function (CronRunner $run): void {
     if ($closed > 0) {
         $run->note(sprintf('%d service(s) closed at the end of their term (auto renewal off).', $closed));
     }
-}, 45, $triggeredBy));
+}, 45, $triggeredBy);
+
+// Exit only on the command line: the HTTP cron trigger includes this file and
+// needs control back to render its JSON response.
+if (PHP_SAPI === 'cli') {
+    exit($exitCode);
+}
+
+return $exitCode;

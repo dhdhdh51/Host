@@ -15,7 +15,7 @@ use App\Services\BillingService;
 use App\Services\CronRunner;
 use App\Services\TicketService;
 
-exit(CronRunner::run('notifications', static function (CronRunner $run): void {
+$exitCode = CronRunner::run('notifications', static function (CronRunner $run): void {
     $run->absorb((new BillingService())->sendExpiryNotices(), 'Expiry notices');
 
     $expired = (new DomainRepository())->markExpired();
@@ -27,4 +27,12 @@ exit(CronRunner::run('notifications', static function (CronRunner $run): void {
     if ($closed > 0) {
         $run->note(sprintf('%d answered ticket(s) auto-closed after the configured wait.', $closed));
     }
-}, 30, $triggeredBy));
+}, 30, $triggeredBy);
+
+// Exit only on the command line: the HTTP cron trigger includes this file and
+// needs control back to render its JSON response.
+if (PHP_SAPI === 'cli') {
+    exit($exitCode);
+}
+
+return $exitCode;

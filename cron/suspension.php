@@ -17,6 +17,14 @@ $triggeredBy = require __DIR__ . '/_bootstrap.php';
 use App\Services\BillingService;
 use App\Services\CronRunner;
 
-exit(CronRunner::run('suspension', static function (CronRunner $run): void {
+$exitCode = CronRunner::run('suspension', static function (CronRunner $run): void {
     $run->absorb((new BillingService())->suspendOverdue(), 'Suspension');
-}, 30, $triggeredBy));
+}, 30, $triggeredBy);
+
+// Exit only on the command line: the HTTP cron trigger includes this file and
+// needs control back to render its JSON response.
+if (PHP_SAPI === 'cli') {
+    exit($exitCode);
+}
+
+return $exitCode;

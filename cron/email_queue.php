@@ -18,7 +18,7 @@ use App\Services\CronRunner;
 use App\Services\MailService;
 use App\Services\SettingService;
 
-exit(CronRunner::run('email_queue', static function (CronRunner $run): void {
+$exitCode = CronRunner::run('email_queue', static function (CronRunner $run): void {
     $batch = max(1, (int) SettingService::get('automation.email_batch_size', 25));
     $stats = (new MailService())->processQueue($batch);
 
@@ -31,4 +31,12 @@ exit(CronRunner::run('email_queue', static function (CronRunner $run): void {
     }
 
     $run->note(sprintf('%d sent, %d failed out of %d claimed.', $stats['sent'], $stats['failed'], $stats['processed']));
-}, 15, $triggeredBy));
+}, 15, $triggeredBy);
+
+// Exit only on the command line: the HTTP cron trigger includes this file and
+// needs control back to render its JSON response.
+if (PHP_SAPI === 'cli') {
+    exit($exitCode);
+}
+
+return $exitCode;
