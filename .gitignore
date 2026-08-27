@@ -1,0 +1,37 @@
+# Real configuration holds DB credentials + encryption key - never commit it.
+/config/config.php
+
+# Installation marker
+/storage/installed.lock
+
+# Runtime state
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/cache/*
+!/storage/cache/.gitkeep
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+!/storage/uploads/tickets/.gitkeep
+/storage/backups/*
+!/storage/backups/.gitkeep
+/storage/locks/*
+!/storage/locks/.gitkeep
+
+# Generated invoice PDFs
+/storage/invoices/*
+
+# Local tooling
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+.idea/
+.vscode/
+node_modules/
+
+# Local database dumps
+*.sql.gz
+/database/dumps/
+
+# Committed on purpose: shared hosting often has no Composer available.
+# Remove this note if you prefer to run `composer install` on the server.

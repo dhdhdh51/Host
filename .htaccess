@@ -1,0 +1,65 @@
+# HostFlow - Apache configuration for shared hosting / cPanel
+# The document root points at the project root; sensitive directories are denied
+# below and all dynamic requests are routed through index.php.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Uncomment on a subdirectory install, e.g. https://example.com/billing/
+    # RewriteBase /
+
+    # Force HTTPS (recommended in production; requires a valid certificate).
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Installer and static assets are served directly.
+    RewriteRule ^install(/.*)?$ - [L]
+    RewriteRule ^public/ - [L]
+
+    # Everything else goes to the front controller.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Block direct access to application internals.
+RedirectMatch 404 ^/(app|config|database|modules|storage|templates|vendor|cron)(/|$)
+RedirectMatch 404 /\.(git|env)
+
+<FilesMatch "^(composer\.(json|lock)|bootstrap\.php|routes\.php|\.gitignore|.*\.md|.*\.sql|.*\.log)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml
+</IfModule>
+
+# Disable directory listings.
+Options -Indexes
+
+# PHP hardening (ignored silently when php_flag is unavailable, e.g. PHP-FPM).
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_flag expose_php Off
+    php_value upload_max_filesize 8M
+    php_value post_max_size 12M
+</IfModule>
+
+ErrorDocument 404 /index.php
